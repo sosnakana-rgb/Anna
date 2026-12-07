@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Весела музична фізкультхвилинка 🐻</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #ffe66d;
+            --text-dark: #2d3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 650px;
+            padding: 30px 25px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border: 5px solid #ffffff;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 0px #fff;
+        }
+
+        .sound-btn {
+            background: #f1f2f6;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .sound-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Хмаринка з текстом персонажа */
+        .speech-bubble {
+            background: #fff9c4;
+            border: 3px solid #fbc02d;
+            border-radius: 20px;
+            padding: 15px 20px;
+            margin: 10px auto 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            position: relative;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(251, 192, 45, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 15px 15px 0;
+            border-style: solid;
+            border-color: #fbc02d transparent transparent transparent;
+        }
+
+        /* Сцена з персонажем та таймером */
+        .stage {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 20px 0;
+            min-height: 190px;
+        }
+
+        .character-wrapper {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .character {
+            font-size: 8.5rem;
+            line-height: 1;
+            display: inline-block;
+            transform-origin: center bottom;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.15));
+            transition: transform 0.3s ease;
+        }
+
+        /* Анімації персонажа */
+        .idle {
+            animation: idleBreath 2s infinite ease-in-out;
+        }
+
+        .anim-jump {
+            animation: bunnyJump 0.55s infinite cubic-bezier(0.28, 0.84, 0.42, 1);
+        }
+
+        .anim-spin {
+            transform-origin: center center;
+            animation: windmillSpin 1.4s infinite linear;
+        }
+
+        .anim-stretch {
+            animation: sunStretch 1.6s infinite ease-in-out;
+        }
+
+        .anim-celebrate {
+            animation: celebrateDance 0.5s infinite alternate ease-in-out;
+        }
+
+        @keyframes idleBreath {
+            0%, 100% { transform: scale(1, 1); }
+            50% { transform: scale(1.04, 0.96); }
+        }
+
+        @keyframes bunnyJump {
+            0%, 100% { transform: translateY(0) scale(1.1, 0.9); }
+            45% { transform: translateY(-45px) scale(0.92, 1.12); }
+            85% { transform: translateY(0) scale(1.08, 0.92); }
+        }
+
+        @keyframes windmillSpin {
+            0% { transform: rotate(0deg) scale(1.05); }
+            100% { transform: rotate(360deg) scale(1.05); }
+        }
+
+        @keyframes sunStretch {
+            0%, 100% { transform: scale(1, 1) translateY(0); }
+            50% { transform: scale(0.86, 1.25) translateY(-18px); }
+        }
+
+        @keyframes celebrateDance {
+            0% { transform: rotate(-12deg) translateY(0) scale(1.1); }
+            100% { transform: rotate(12deg) translateY(-20px) scale(1.15); }
+        }
+
+        /* Круговий таймер */
+        .timer-box {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .timer-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 140px;
+            height: 140px;
+            transform: rotate(-90deg);
+        }
+
+        .timer-bg {
+            fill: none;
+            stroke: #e0e6ed;
+            stroke-width: 12;
+        }
+
+        .timer-progress {
+            fill: none;
+            stroke: var(--secondary);
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 377; /* 2 * PI * 60 */
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.25s linear, stroke 0.3s;
+        }
+
+        .timer-text {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            z-index: 2;
+        }
+
+        .timer-label {
+            position: absolute;
+            bottom: 24px;
+            font-size: 0.85rem;
+            color: #636e72;
+            font-weight: bold;
+        }
+
+        /* Кнопки вправ */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .exercise-btn {
+            border: none;
+            border-radius: 20px;
+            padding: 16px 10px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+            transition: transform 0.15s, box-shadow 0.15s, filter 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exercise-btn span.icon {
+            font-size: 2.2rem;
+        }
+
+        .exercise-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            filter: brightness(1.05);
+        }
+
+        .exercise-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+        }
+
+        .exercise-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-bunny { background: linear-gradient(135deg, #ff758c, #ff7eb3); }
+        .btn-windmill { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .btn-sun { background: linear-gradient(135deg, #f6d365, #fda085); color: #2d3436; }
+
+        .btn-stop {
+            margin-top: 15px;
+            background: #dfe6e9;
+            color: #636e72;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+
+        .btn-stop:hover {
+            background: #b2bec3;
+            color: white;
+        }
+
+        @media (max-width: 550px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            .stage {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .exercise-btn {
+                flex-direction: row;
+                justify-content: center;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="fireworks-canvas"></canvas>
+
+<div class="container">
+    <div class="header">
+        <h1>🎵 Весела фізкультхвилинка</h1>
+        <button class="sound-btn" id="sound-toggle" title="Увімкнути/вимкнути звук">🔊</button>
+    </div>
+
+    <div class="speech-bubble" id="speech-text">
+        Привіт! Я Ведмедик-тренер! Обирай вправу — і поїхали! 🐾
+    </div>
+
+    <div class="stage">
+        <div class="character-wrapper">
+            <div class="character idle" id="character">🐻</div>
+        </div>
+
+        <div class="timer-box">
+            <svg class="timer-svg">
+                <circle class="timer-bg" cx="70" cy="70" r="60"></circle>
+                <circle class="timer-progress" id="timer-ring" cx="70" cy="70" r="60"></circle>
+            </svg>
+            <div class="timer-text" id="timer-display">20</div>
+            <div class="timer-label">секунд</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="exercise-btn btn-bunny" onclick="startExercise('bunny')">
+            <span class="icon">🐰</span>
+            <span>Пострибай як зайчик</span>
+        </button>
+
+        <button class="exercise-btn btn-windmill" onclick="startExercise('windmill')">
+            <span class="icon">🌀</span>
+            <span>Покрутися як млин</span>
+        </button>
+
+        <button class="exercise-btn btn-sun" onclick="startExercise('sun')">
+            <span class="icon">☀️</span>
+            <span>Потягнися до сонечка</span>
+        </button>
+    </div>
+
+    <button class="btn-stop" id="stop-btn" onclick="stopExercise()">Зупинити вправу ⏹️</button>
+</div>
+
+<script>
+    // --- НАЛАШТУВАННЯ ВПРАВ ---
+    const DURATION = 20;
+    const exercises = {
+        bunny: {
+            animClass: 'anim-jump',
+            tempo: 260, // швидкий ритм
+            notes: [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25], // веселі стрибучі ноти
+            prompts: [
+                { time: 20, text: "Стриб-скок! Вище лапки, як веселий зайчик! 🐰" },
+                { time: 14, text: "Чудово виходить! Стрибаємо м'яко на носочках! ✨" },
+                { time: 8,  text: "Ще трошки! Який спритний зайчик! 💪" },
+                { time: 4,  text: "Останні стрибочки: 4, 3, 2, 1! 🚀" }
+            ]
+        },
+        windmill: {
+            animClass: 'anim-spin',
+            tempo: 350, // помірний ритм
+            notes: [440, 493.88, 554.37, 659.25, 554.37, 493.88],
+            prompts: [
+                { time: 20, text: "Ручки в сторони! Крутимося, як вітряний млин! 🌀" },
+                { time: 14, text: "Вітерець дме: вжух-вжух! Спинка рівненька! 🌬️" },
+                { time: 8,  text: "Молодець! Можна покрутитися в інший бік! 🔄" },
+                { time: 4,  text: "Зупиняємо наш млин потихеньку! ⏳" }
+            ]
+        },
+        sun: {
+            animClass: 'anim-stretch',
+            tempo: 480, // плавний, ніжний ритм
+            notes: [392.00, 493.88, 587.33, 783.99, 587.33, 493.88],
+            prompts: [
+                { time: 20, text: "Тягнемо ручки високо-високо до сонечка! ☀️" },
+                { time: 14, text: "Стаємо на носочки, ростемо великі-великі! 🌱" },
+                { time: 8,  text: "Глибокий вдих носиком... і посміхаємося! 😊" },
+                { time: 4,  text: "Спіймали сонячний промінчик! Ще трішки! ✨" }
+            ]
+        }
+    };
+
+    // --- ЕЛЕМЕНТИ DOM ---
+    const characterEl = document.getElementById('character');
+    const speechEl = document.getElementById('speech-text');
+    const timerDisplay = document.getElementById('timer-display');
+    const timerRing = document.getElementById('timer-ring');
+    const stopBtn = document.getElementById('stop-btn');
+    const exerciseBtns = document.querySelectorAll('.exercise-btn');
+    const soundToggleBtn = document.getElementById('sound-toggle');
+
+    const FULL_DASH = 377; // 2 * Math.PI * 60
+    let timerInterval = null;
+    let musicInterval = null;
+    let timeLeft = DURATION;
+    let isMuted = false;
+
+    // --- WEB AUDIO API (СИНТЕЗАТОР МУЗИКИ ТА САЛЮТУ) ---
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        soundToggleBtn.textContent = isMuted ? '🔇' : '🔊';
+        if (isMuted) stopMusic();
+    });
+
+    function playTone(freq, duration, type = 'triangle', volume = 0.12) {
+        if (isMuted) return;
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function startMusic(notes, tempo) {
+        stopMusic();
+        let step = 0;
+        musicInterval = setInterval(() => {
+            if (!isMuted) {
+                const note = notes[step % notes.length];
+                playTone(note, tempo / 1000 * 0.85, 'sine', 0.1);
+                if (step % 2 === 0) {
+                    playTone(note / 2, tempo / 1000 * 0.5, 'triangle', 0.06); // легкий бас
+                }
+            }
+            step++;
+        }, tempo);
+    }
+
+    function stopMusic() {
+        if (musicInterval) {
+            clearInterval(musicInterval);
+            musicInterval = null;
+        }
+    }
+
+    function playFanfare() {
+        if (isMuted) return;
+        initAudio();
+        // Переможний акорд + перелив
+        const fanfareNotes = [
+            { freq: 523.25, delay: 0, dur: 0.2 },    // C5
+            { freq: 659.25, delay: 120, dur: 0.2 },  // E5
+            { freq: 783.99, delay: 240, dur: 0.2 },  // G5
+            { freq: 1046.50, delay: 360, dur: 0.6 }, // C6
+            { freq: 783.99, delay: 520, dur: 0.15 }, // G5
+            { freq: 1046.50, delay: 680, dur: 0.8 }  // C6
+        ];
+
+        fanfareNotes.forEach(n => {
+            setTimeout(() => playTone(n.freq, n.dur, 'triangle', 0.18), n.delay);
+        });
+    }
+
+    // --- ЛОГІКА ТАЙМЕРА І ВПРАВ ---
+    function updateRing(seconds) {
+        const offset = FULL_DASH - (seconds / DURATION) * FULL_DASH;
+        timerRing.style.strokeDashoffset = offset;
+        if (seconds <= 5) {
+            timerRing.style.stroke = '#ff6b6b';
+        } else {
+            timerRing.style.stroke = '#4ecdc4';
+        }
+    }
+
+    function startExercise(type) {
+        initAudio();
+        stopFireworks();
+        clearInterval(timerInterval);
+
+        const ex = exercises[type];
+        timeLeft = DURATION;
+
+        // Блокуємо кнопки вибору, показуємо кнопку стоп
+        exerciseBtns.forEach(btn => btn.disabled = true);
+        stopBtn.style.display = 'inline-block';
+
+        // Встановлюємо анімацію персонажа
+        characterEl.className = 'character ' + ex.animClass;
+        characterEl.textContent = '🐻';
+
+        // Оновлюємо інтерфейс на старті
+        timerDisplay.textContent = timeLeft;
+        updateRing(timeLeft);
+        speechEl.textContent = ex.prompts[0].text;
+
+        // Запускаємо веселу мелодію
+        startMusic(ex.notes, ex.tempo);
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerDisplay.textContent = timeLeft;
+            updateRing(timeLeft);
+
+            // Перевіряємо підбадьорливі фрази
+            const promptObj = ex.prompts.find(p => p.time === timeLeft);
+            if (promptObj) {
+                speechEl.textContent = promptObj.text;
+            }
+
+            // Тік-так на останніх 3 секундах
+            if (timeLeft > 0 && timeLeft <= 3) {
+                playTone(880, 0.1, 'sine', 0.08);
+            }
+
+            if (timeLeft <= 0) {
+                finishExercise();
+            }
+        }, 1000);
+    }
+
+    function finishExercise() {
+        clearInterval(timerInterval);
+        stopMusic();
+        playFanfare();
+        launchFireworks();
+
+        characterEl.className = 'character anim-celebrate';
+        characterEl.textContent = '🥳';
+        speechEl.textContent = "УРА! Молодець! Ти справжній чемпіон! 🎉🏆";
+
+        exerciseBtns.forEach(btn => btn.disabled = false);
+        stopBtn.style.display = 'none';
+
+        setTimeout(() => {
+            if (!timerInterval) {
+                characterEl.className = 'character idle';
+                characterEl.textContent = '🐻';
+            }
+        }, 5000);
+    }
+
+    function stopExercise() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        stopMusic();
+        stopFireworks();
+
+        timeLeft = DURATION;
+        timerDisplay.textContent = DURATION;
+        updateRing(DURATION);
+
+        characterEl.className = 'character idle';
+        characterEl.textContent = '🐻';
+        speechEl.textContent = "Відпочили! Обирай наступну вправу! 😊";
+
+        exerciseBtns.forEach(btn => btn.disabled = false);
+        stopBtn.style.display = 'none';
+    }
+
+    // --- АНІМАЦІЯ САЛЮТІВ (CANVAS) ---
+    const canvas = document.getElementById('fireworks-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let fireworksAnimId = null;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createBurst(x, y) {
+        const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#ff9ff3', '#54a0ff', '#5f27cd', '#1dd1a1'];
+        for (let i = 0; i < 45; i++) {
+            const angle = (Math.PI * 2 * i) / 45;
+            const speed = Math.random() * 5 + 2;
+            particles.push({
+                x: x,
+                y: y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                alpha: 1,
+                radius: Math.random() * 4 + 2
+            });
+        }
+    }
+
+    function animateFireworks() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.08; // гравітація
+            p.alpha -= 0.015;
+
+            if (p.alpha <= 0) {
+                particles.splice(i, 1);
+            } else {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        if (particles.length > 0) {
+            fireworksAnimId = requestAnimationFrame(animateFireworks);
+        } else {
+            fireworksAnimId = null;
+        }
+    }
+
+    function launchFireworks() {
+        const bursts = 6;
+        for (let i = 0; i < bursts; i++) {
+            setTimeout(() => {
+                const x = Math.random() * (canvas.width * 0.7) + canvas.width * 0.15;
+                const y = Math.random() * (canvas.height * 0.45) + canvas.height * 0.1;
+                createBurst(x, y);
+                if (!fireworksAnimId) animateFireworks();
+            }, i * 450);
+        }
+    }
+
+    function stopFireworks() {
+        particles = [];
+        if (fireworksAnimId) {
+            cancelAnimationFrame(fireworksAnimId);
+            fireworksAnimId = null;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+</script>
+
+</body>
+</html>
